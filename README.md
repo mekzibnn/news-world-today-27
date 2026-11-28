@@ -1,29 +1,29 @@
-# The World in One Day — Friday 27 November 2026
+# news-image-20261127 v2 — THE DAY IN FOUR ACTS
 
 [![news-image-20261127](https://make.fun/badge/news-image-20261127.svg)](https://make.fun/bounty/news-image-20261127)
 [![rank](https://make.fun/badge/news-image-20261127/mekzibnn/news-world-today-27/rank.svg)](https://make.fun/bounty/news-image-20261127)
 [![reward](https://make.fun/badge/news-image-20261127/mekzibnn/news-world-today-27/reward.svg)](https://make.fun/bounty/news-image-20261127)
 
-One image summing up Friday 27 November 2026's world news: 29 stories, 9 regions.
+Sum up 27 November 2026's world news in one image — make.fun news-image-20261127 entry.
 
-## Design — "THE DAY IN FOUR ACTS"
-
-The day itself is the backbone: four horizontal act bands (OVERNIGHT 00–06 UTC,
-MORNING 06–12 UTC, AFTERNOON 12–18 UTC, EVENING 18–24 UTC), each with a left
-time rail and a continuous vertical timeline spine, and story cards on the
-right in a rigid grid. 3 big leads (EU summit ends with no deal · Asia markets
-surge · US stocks rally on Black Friday) + 10 medium pictorials, each with a
-1–2 line summary, source and status tag. Then 16 briefs, a DATE CHECK box
-naming stories first reported on earlier days, and a footer.
+**v2: 40 stories, 9 regions.** Four chronological acts (OVERNIGHT / MORNING / AFTERNOON / EVENING UTC):
+EU summit ends with no deal, Asia markets surge, US markets rally on Black Friday — plus
+the Mackenzie verdict (123 dead), Canada's Bill 21 ruling (6–1), Malinin's world record
+(114.81), Germany's €556bn budget, the Bogor mine search end, and the Malang case
+(4 teens named ABH). Every timeline entry carries a verified time; every big lead
+carries a WHY IT MATTERS line.
 
 ## Run
 
-```sh
-python3 main.py        # renders entry.png (1024x1024)
-python3 verify.py      # self-checks: 29 stories, 9 regions, wraps, traps
+```bash
+python3 main.py            # renders entry.png (honours $MAKEFUN_OUTPUT_DIR)
+python3 verify.py          # self-checks: 40 stories, layout, traps, badges
 ```
 
-`main.py` honours `$MAKEFUN_OUTPUT_DIR` (then `$ENTRY_OUTPUT`, then
-`/output/entry.png`) and falls back to the committed `entry.png` if rendering
-fails. All pictorials are flat vector illustrations drawn in code — no
-external images. Title type is Playfair Display Bold, bundled in `fonts/`.
+## Files
+
+- `main.py` — renderer (Pillow; no top-level Pillow import, falls back to the committed `entry.png`)
+- `verify.py` — self-checks
+- `entry.png` — the rendered 1024×1024 entry
+- `fonts/PlayfairDisplay.ttf` — Playfair Display (title)
+- `LICENSE` — MIT
