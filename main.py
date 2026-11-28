@@ -80,7 +80,7 @@ class Fonts:
     def __init__(self):
         here = os.path.dirname(os.path.abspath(__file__))
         pf = os.path.join(here, "fonts", "PlayfairDisplay.ttf")
-        self.title = _load(50, path=pf)
+        self.title = _load(42, path=pf)
         self.subtitle = _load(15, serif=True)
         self.stat_num = _load(26, bold=True, serif=True)
         self.stat_cap = _load(9, serif=False)
@@ -592,12 +592,12 @@ def render(out_path):
 
     # ---- title + subtitle
     center_text(d, W // 2, 28, "Friday 27 November 2026", F.title, NAVY)
-    center_text(d, W // 2, 84,
+    center_text(d, W // 2, 86,
                 "EU summit ends with no deal \u00b7 Asia markets surge \u00b7 US stocks rally on Black Friday",
                 F.subtitle, BRICK)
 
     # ---- stat strip
-    sy = 98
+    sy = 100
     cell_w = W / 6.0
     for i, (num, cap) in enumerate(STATS):
         cx = i * cell_w + cell_w / 2

@@ -288,6 +288,57 @@ def main():
         else:
             check("f5", False, "DATE CHECK bottom border not found")
 
+    # (f6) title descender clears the subtitle top by >= 6px (pixel-measured).
+    # Title is navy in y28-100; subtitle is the only brick in y85-103
+    # (stat numbers, also brick, start at y106).
+    if _PIL_OK:
+        _tbot = None
+        for _yy in range(28, 101):
+            for _xx in range(1024):
+                if img.getpixel((_xx, _yy)) == (26, 42, 74):
+                    _tbot = _yy
+        _stop = None
+        for _yy in range(85, 104):
+            for _xx in range(1024):
+                if img.getpixel((_xx, _yy)) == (155, 65, 65):
+                    _stop = _yy
+                    break
+            if _stop is not None:
+                break
+        _gap6 = (_stop - _tbot) if (_tbot is not None and _stop is not None) else -99
+        check("f6", _gap6 >= 6,
+              "title->subtitle gap %dpx (title bottom y=%s, subtitle top y=%s)" % (_gap6, _tbot, _stop))
+
+    # (f7) subtitle descenders clear the stat numbers by >= 3px.
+    if _PIL_OK:
+        _sbot = None
+        for _yy in range(85, 105):
+            for _xx in range(1024):
+                if img.getpixel((_xx, _yy)) == (155, 65, 65):
+                    _sbot = _yy
+        _ntop = None
+        for _yy in range(105, 136):
+            for _xx in range(1024):
+                if img.getpixel((_xx, _yy)) == (155, 65, 65):
+                    _ntop = _yy
+                    break
+            if _ntop is not None:
+                break
+        _gap7 = (_ntop - _sbot) if (_sbot is not None and _ntop is not None) else -99
+        check("f7", _gap7 >= 3,
+              "subtitle->stat gap %dpx (subtitle bottom y=%s, stat top y=%s)" % (_gap7, _sbot, _ntop))
+
+    # (f8) stat captions clear the region bar top by >= 3px.
+    if _PIL_OK:
+        _cbot = None
+        for _yy in range(120, 141):
+            for _xx in range(1024):
+                if img.getpixel((_xx, _yy)) == (105, 105, 105):
+                    _cbot = _yy
+        _gap8 = (140 - _cbot) if _cbot is not None else -99
+        check("f8", _gap8 >= 3,
+              "statcap->region gap %dpx (caption bottom y=%s, region bar y=140)" % (_gap8, _cbot))
+
     # (g) trap numbers must NOT appear in the source
     traps = ["$3,645", "$3,668", "180+", "126 juta", "$1 triliun", "113,87",
              "113.87", "19th ship", "48 jam", "$97,30", "22.624"]
