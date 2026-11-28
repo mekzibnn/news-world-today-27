@@ -339,6 +339,24 @@ def main():
         check("f8", _gap8 >= 3,
               "statcap->region gap %dpx (caption bottom y=%s, region bar y=140)" % (_gap8, _cbot))
 
+    # (f9) masthead text clears both image edges by >= 20px (pixel-measured).
+    # Masthead band y0-26 is navy; the only white there is the two masthead texts.
+    if _PIL_OK:
+        _ml = None
+        _mr = None
+        for _yy in range(0, 26):
+            for _xx in range(1024):
+                if img.getpixel((_xx, _yy)) == (255, 255, 255):
+                    if _ml is None or _xx < _ml:
+                        _ml = _xx
+                    if _mr is None or _xx > _mr:
+                        _mr = _xx
+        _mok = (_ml is not None and _mr is not None and _ml >= 20 and _mr <= 1004)
+        check("f9", _mok,
+              "masthead margins L=%s R=%s (left ink x=%s, right ink x=%s)" % (
+                  _ml if _ml is not None else "?", 1024 - 1 - _mr if _mr is not None else "?",
+                  _ml, _mr))
+
     # (g) trap numbers must NOT appear in the source
     traps = ["$3,645", "$3,668", "180+", "126 juta", "$1 triliun", "113,87",
              "113.87", "19th ship", "48 jam", "$97,30", "22.624"]

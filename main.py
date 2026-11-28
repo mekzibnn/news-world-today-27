@@ -586,9 +586,9 @@ def render(out_path):
 
     # ---- masthead
     d.rectangle([0, 0, W, 26], fill=NAVY)
-    d.text((12, 5), "THE WORLD IN ONE DAY", font=F.mast, fill=WHITE)
+    d.text((24, 5), "THE WORLD IN ONE DAY", font=F.mast, fill=WHITE)
     rw = text_w(d, MASTHEAD_RIGHT, F.mast_r)
-    d.text((W - 12 - rw, 7), MASTHEAD_RIGHT, font=F.mast_r, fill=WHITE)
+    d.text((W - 24 - rw, 7), MASTHEAD_RIGHT, font=F.mast_r, fill=WHITE)
 
     # ---- title + subtitle
     center_text(d, W // 2, 28, "Friday 27 November 2026", F.title, NAVY)
@@ -717,11 +717,11 @@ def render(out_path):
 
     # ---- footer
     fy = dc_y + 72
-    d.text((16, fy),
+    d.text((24, fy),
            "HOW SURE: OFFICIAL = government, court or agency \u00b7 CONFIRMED = two or more outlets \u00b7 "
            "REPORTED = the day\u2019s wires \u00b7 CLAIM = one side\u2019s account \u00b7 FORECAST = still to happen.",
            font=F.footer, fill=GRAY)
-    d.text((16, fy + 11),
+    d.text((24, fy + 11),
            "Sources: AP \u00b7 Reuters \u00b7 Xinhua \u00b7 CNBC \u00b7 BBC \u00b7 ICC \u00b7 FAO \u00b7 WFP \u00b7 "
            "Formula1.com \u00b7 FAA \u00b7 NBS \u00b7 IISS \u00b7 COMEX \u00b7 GOV.UK \u00b7 Tribratanews \u00b7 iNews. "
            "Pictures drawn in code.",
