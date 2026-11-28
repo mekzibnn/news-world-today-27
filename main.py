@@ -338,7 +338,7 @@ def pic_eu(d, x, y, w, h, F):
         d.polygon([(sx, sy - 4), (sx + 1.2, sy - 1.2), (sx + 4, sy),
                    (sx + 1.2, sy + 1.2), (sx, sy + 4), (sx - 1.2, sy + 1.2),
                    (sx - 4, sy), (sx - 1.2, sy - 1.2)], fill=(255, 210, 60, 255))
-    d.rectangle([x, y + h - 16, x + w, y + h], fill=(155, 65, 65, 255))
+    d.rectangle([x, y + h - 19, x + w, y + h], fill=(155, 65, 65, 255))
     center_text(d, x + w // 2, y + h - 15, "NO DEAL", F.pic_label, WHITE)
 
 def pic_asia(d, x, y, w, h, F):
@@ -364,7 +364,7 @@ def pic_us(d, x, y, w, h, F):
     import math
     for i in range(9):
         px = x + 10 + i * ((w - 20) // 8)
-        py = y + h - 14 - int((i * i) * 0.55) - i * 2
+        py = y + h - 8 - int((i * i) * 0.55) - i * 2
         pts.append((px, py))
     for i in range(len(pts) - 1):
         d.line([pts[i], pts[i + 1]], fill=(255, 210, 60, 255), width=3)
@@ -428,15 +428,19 @@ def pic_court(d, x, y, w, h, F, label, sub=None):
 
 def pic_medal(d, x, y, w, h, F):
     d.rectangle([x, y, x + w, y + h], fill=(20, 90, 120, 255))
-    # ribbon
-    d.polygon([(x + w // 2 - 16, y), (x + w // 2 - 6, y + 18),
-               (x + w // 2 + 6, y + 18), (x + w // 2 + 16, y)],
+    # Medal + ribbon moved to the right, clear of the label (label ends ~x+123).
+    # Score "114.81" is plain white text on the teal background (one background
+    # only) at bottom-left, never split across the medal edge.
+    cx = x + w - 34
+    # ribbon (hangs from top edge above the medal)
+    d.polygon([(cx - 12, y), (cx - 5, y + 12),
+               (cx + 5, y + 12), (cx + 12, y)],
               fill=(155, 65, 65, 255))
     # medal
-    cx, cy = x + w // 2, y + h // 2 + 6
-    d.ellipse([cx - 20, cy - 20, cx + 20, cy + 20], fill=(255, 210, 60, 255))
-    d.ellipse([cx - 15, cy - 15, cx + 15, cy + 15], outline=(180, 140, 20, 255), width=2)
-    d.text((cx - 26, cy - 7), "114.81", font=F.pic_label, fill=(26, 42, 74, 255))
+    cy = y + h // 2 + 4
+    d.ellipse([cx - 13, cy - 13, cx + 13, cy + 13], fill=(255, 210, 60, 255))
+    d.ellipse([cx - 9, cy - 9, cx + 9, cy + 9], outline=(180, 140, 20, 255), width=2)
+    d.text((x + 4, y + h - 15), "114.81", font=F.pic_label, fill=(255, 255, 255, 255))
     d.text((x + 4, y + 1), "WORLD RECORD", font=F.pic_label, fill=(255, 255, 255, 255))
 
 def pic_bundestag(d, x, y, w, h, F):
@@ -494,7 +498,7 @@ def pic_globe(d, x, y, w, h, F):
     d.line([(cx - 22, cy), (cx + 22, cy)], fill=(255, 255, 255, 255), width=1)
     d.ellipse([cx - 26, cy - 24, cx - 18, cy - 16], fill=(155, 65, 65, 255))
     d.ellipse([cx + 12, cy + 8, cx + 20, cy + 16], fill=(155, 65, 65, 255))
-    d.rectangle([x, y, x + 108, y + 16], fill=(20, 90, 120, 255))
+    d.rectangle([x, y, x + 116, y + 16], fill=(20, 90, 120, 255))
     d.text((x + 4, y + 1), "16 HOTSPOTS", font=F.pic_label, fill=(255, 255, 255, 255))
 
 PICS = {
@@ -692,8 +696,8 @@ def render(out_path):
         d.text((hx, b_y), src_txt, font=F.brief, fill=GRAY)
 
     # ---- DATE CHECK
-    dc_y = by + 17 + rows * 12 + 6
-    d.rectangle([12, dc_y, W - 12, dc_y + 58], outline=BRICK, width=2)
+    dc_y = by + 17 + rows * 12 + 4
+    d.rectangle([12, dc_y, W - 12, dc_y + 67], outline=BRICK, width=2)
     d.text((20, dc_y + 4), "DATE CHECK \u2014 NOT FRIDAY 27 NOVEMBER",
            font=F.dc_head, fill=BRICK)
     d.text((W - 20 - text_w(d, "Every story above was first reported on Friday 27 November 2026.",
@@ -706,13 +710,13 @@ def render(out_path):
         col = i // 4
         row = i % 4
         dx = dc_cols[col]
-        dy = dc_y + 20 + row * 11
+        dy = dc_y + 18 + row * 11
         d.text((dx, dy), txt, font=F.dc, fill=INK)
         tw = text_w(d, txt, F.dc)
         d.text((dx + tw + 6, dy), dt, font=F.dc, fill=BRICK)
 
     # ---- footer
-    fy = dc_y + 64
+    fy = dc_y + 72
     d.text((16, fy),
            "HOW SURE: OFFICIAL = government, court or agency \u00b7 CONFIRMED = two or more outlets \u00b7 "
            "REPORTED = the day\u2019s wires \u00b7 CLAIM = one side\u2019s account \u00b7 FORECAST = still to happen.",

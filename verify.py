@@ -158,6 +158,86 @@ def main():
                  len(M.wrap(d, "WHY IT MATTERS: " + s["why"], F.why, 408)) != 1]
         check("o", not bad_o, "bigs missing 1-line WHY IT MATTERS: %s" % bad_o)
 
+        # (e7) pictorial labels: no graphics pixel within 4px of any label text.
+        # Label bbox expanded by 4px (clipped to the pictorial) must contain
+        # only the pictorial bg / label-bg / text colour (or AA blends of them).
+        def _seg_dist(p, a, b):
+            import math as _math
+            ax, ay, az = a; bx, by, bz = b; px_, py_, pz_ = p
+            vx, vy, vz = bx - ax, by - ay, bz - az
+            wx, wy, wz = px_ - ax, py_ - ay, pz_ - az
+            l2 = vx * vx + vy * vy + vz * vz
+            t = 0 if l2 == 0 else max(0, min(1, (wx * vx + wy * vy + wz * vz) / l2))
+            dx, dy, dz = wx - t * vx, wy - t * vy, wz - t * vz
+            return _math.sqrt(dx * dx + dy * dy + dz * dz)
+
+        _pic = {}
+        for _a in M.ACTS:
+            _ay = M.ACT_Y0 + (_a["n"] - 1) * M.ACT_H
+            _cs = [s for s in M.STORIES if s["act"] == _a["n"]]
+            _bigs = [s for s in _cs if s["big"]]
+            _meds = [s for s in _cs if not s["big"]]
+            _tw = M.CARDS_X1 - M.CARDS_X0
+            if _bigs:
+                _mw = (_tw - 424 - 8 * (len(_cs) - 1)) // max(1, len(_meds))
+                _widths = [424] + [_mw] * len(_meds)
+                _ordered = _bigs + _meds
+            else:
+                _mw = (_tw - 8 * (len(_cs) - 1)) // len(_cs)
+                _widths = [_mw] * len(_cs)
+                _ordered = _cs
+            _cx = M.CARDS_X0
+            for _s, _wdt in zip(_ordered, _widths):
+                _ph = 35 if _s["big"] else 38
+                _pic[_s["num"]] = (_cx + 1, _ay + 3, _wdt - 2, _ph)
+                _cx += _wdt + 8
+        # (num, text, kind, font, pic_bg, label_bg, text_col)
+        _labels = [
+            (1, "NO DEAL", "center", F.pic_label, (26, 42, 74), (155, 65, 65), (255, 255, 255)),
+            (2, "KOSPI +4.34%", "xy", F.pic_label, (16, 78, 60), (16, 78, 60), (255, 255, 255)),
+            (3, "DOW 50,775", "xy", F.pic_label_big, (26, 42, 74), (26, 42, 74), (255, 255, 255)),
+            (4, "110 DOWN", "xy", F.pic_label, (30, 34, 48), (30, 34, 48), (255, 255, 255)),
+            (5, "65 / 130", "right74", F.pic_label, (40, 110, 70), (255, 255, 255), (26, 42, 74)),
+            (6, "15TH", "right58", F.pic_label, (26, 42, 74), (255, 255, 255), (155, 65, 65)),
+            (7, "123 DEAD", "xy", F.pic_label, (60, 52, 70), (60, 52, 70), (255, 255, 255)),
+            (8, "6-1", "xy", F.pic_label, (60, 52, 70), (60, 52, 70), (255, 255, 255)),
+            (9, "WORLD RECORD", "xy", F.pic_label, (20, 90, 120), (20, 90, 120), (255, 255, 255)),
+            (9, "114.81", "score", F.pic_label, (20, 90, 120), (20, 90, 120), (255, 255, 255)),
+            (10, "\u20ac556BN", "xy", F.pic_label, (90, 60, 20), (90, 60, 20), (255, 255, 255)),
+            (11, "13 DEAD", "xy", F.pic_label, (40, 36, 30), (40, 36, 30), (255, 255, 255)),
+            (12, "4 ABH", "xy", F.pic_label, (26, 42, 74), (26, 42, 74), (255, 255, 255)),
+            (13, "16 HOTSPOTS", "xy", F.pic_label, (20, 90, 120), (20, 90, 120), (255, 255, 255)),
+        ]
+        bad7 = []
+        for (_num, _txt, _kind, _font, _bg, _lbg, _tc) in _labels:
+            _px0, _py0, _pw, _ph = _pic[_num]
+            if _kind == "center":
+                _tw = M.text_w(d, _txt, _font)
+                _x0 = _px0 + _pw // 2 - _tw / 2
+                _y0 = _py0 + _ph - 15
+            elif _kind == "right74":
+                _x0 = _px0 + _pw - 74; _y0 = _py0 + 3
+            elif _kind == "right58":
+                _x0 = _px0 + _pw - 58; _y0 = _py0 + 3
+            elif _kind == "score":
+                _x0 = _px0 + 4; _y0 = _py0 + _ph - 15
+            else:
+                _x0 = _px0 + 4; _y0 = _py0 + 1
+            _tw = M.text_w(d, _txt, _font)
+            _bb = d.textbbox((0, 0), _txt, font=_font)
+            _th = _bb[3] - _bb[1]
+            _hits = 0
+            for _yy in range(max(_py0, int(_y0) - 4), min(_py0 + _ph, int(_y0 + _th) + 5)):
+                for _xx in range(max(_px0, int(_x0) - 4), min(_px0 + _pw, int(_x0 + _tw) + 5)):
+                    _c = img.getpixel((_xx, _yy))
+                    _ok = min(_seg_dist(_c, _bg, _tc), _seg_dist(_c, _lbg, _tc),
+                              _seg_dist(_c, _bg, _lbg)) <= 30
+                    if not _ok:
+                        _hits += 1
+            if _hits:
+                bad7.append((_num, _txt, _hits))
+        check("e7", not bad7, "pictorial label intruders: %s" % (bad7,))
+
     # (f) DATE CHECK 12 items
     check("f", len(M.DATE_CHECK) == 12, "DATE CHECK items %d" % len(M.DATE_CHECK))
 
@@ -178,6 +258,35 @@ def main():
         for tm, lbl in M.TIMELINE:
             tx += M.text_w(d, tm, F.timeline) + 4 + M.text_w(d, lbl, F.timeline) + 18
         check("f4", tx <= 1024, "timeline ends at x=%.0f" % tx)
+
+    # (f5) DATE CHECK box bottom border clears the last item row by >= 4px.
+    # Find rows with a long run of brick-red pixels in the lower half; the
+    # last contiguous cluster is the box bottom border. Then find the lowest
+    # non-cream pixel inside the box above that border (the last item row).
+    if _PIL_OK:
+        _border_rows = []
+        for _yy in range(900, 1024):
+            _n = sum(1 for _xx in range(12, 1012) if img.getpixel((_xx, _yy)) == (155, 65, 65))
+            if _n > 500:
+                _border_rows.append(_yy)
+        _groups = []
+        for _r in _border_rows:
+            if _groups and _r == _groups[-1][-1] + 1:
+                _groups[-1].append(_r)
+            else:
+                _groups.append([_r])
+        if _groups:
+            _btop = _groups[-1][0]
+            _lowest = None
+            for _yy in range(max(900, _btop - 70), _btop):
+                for _xx in range(20, 1004):
+                    if img.getpixel((_xx, _yy)) != (247, 243, 232):
+                        _lowest = _yy
+            _gap = (_btop - _lowest) if _lowest is not None else 99
+            check("f5", _gap >= 4,
+                  "DATE CHECK border gap %dpx (border top y=%d, lowest ink y=%s)" % (_gap, _btop, _lowest))
+        else:
+            check("f5", False, "DATE CHECK bottom border not found")
 
     # (g) trap numbers must NOT appear in the source
     traps = ["$3,645", "$3,668", "180+", "126 juta", "$1 triliun", "113,87",
